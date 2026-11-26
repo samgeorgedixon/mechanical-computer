@@ -4,49 +4,65 @@ module ALU_4b(
 
     input r,
 
-    input wire [3:0] acc_get, acc_set, // Only 4b so 2 passes to complete 8b...
-    input wire [3:0] b,
+    ControlSignals_if.alu cs,
 
-    output logic [2:0] flags,
+    // Only 4b so 2 passes to complete 8b...
+    input logic [3:0] acc_get,
+    output logic [3:0] acc_set,
 
-    input logic [2:0] operation
+    inout wire [3:0] bus,
+    input logic [3:0] ip_get,
+
+    output logic [2:0] flags
 
     );
 
+    /* verilator lint_off UNOPTFLAT */
     logic [3:0] res;
+    /* verilator lint_on UNOPTFLAT */
+
     logic [4:0] res_ext;
 
-    assign acc_set = operation != 4'd0 ? res[3:0] : 4'b0;
+    assign acc_set = res;
+    assign bus = cs.alu_options[`ALU_INC_IP] ? res : 0;
 
     always_comb begin
 
-        res = 4'd0;
         res_ext = 5'd0;
 
-        flags[`F_CARRY] = 1'd0;
+        if (cs.byte_low_high_e == 1'd0) flags[`F_CARRY] = 1'd0;
 
         /* verilator lint_off CASEINCOMPLETE */
-        unique case (operation)
-            4'd0: res = 4'd0;
-            `ALU_ADD: begin
-                res_ext = {1'd0, acc_get} + {1'd0, b};
+        unique case (cs.alu_options)
+            5'd0: res = 4'd0;
+            5'd1 << `ALU_ADD: begin
+                res_ext = {1'd0, acc_get} + {1'd0, bus} + {4'd0, flags[`F_CARRY]};
                 res = res_ext[3:0];
 
                 flags[`F_CARRY] = res_ext[4];
             end
-            `ALU_SUB: begin
-                res_ext = {1'd0, acc_get} - {1'd0, b};
+            5'd1 << `ALU_2C_SUB: begin
+                res_ext = {1'd0, acc_get} - {1'd0, bus};
                 res = res_ext[3:0];
 
                 flags[`F_CARRY] = res_ext[4]; // 1 -> no borrow, 0 -> borrow
             end
-            `ALU_AND:    res = acc_get & b;
-            `ALU_XOR:    res = acc_get ^ b;
-        endcase
-        /* verilator lint_on CASEINCOMPLETE */
+            5'd1 << `ALU_AND: res = acc_get & bus;
+            5'd1 << `ALU_XOR: res = acc_get ^ bus;
+            5'd1 << `ALU_INC_IP: begin
+                res_ext = ip_get + {4'd0, !cs.byte_low_high_e} + {4'd0, flags[`F_CARRY]}; // 1 first pass then 0: due to !cs.byte_low_high_e
+                res = res_ext[3:0];
 
-        flags[`F_ZERO] = (res == 4'd0);
-        flags[`F_SIGN] = res[3];
+                flags[`F_CARRY] = res_ext[4];
+            end
+        endcase
+
+        if (cs.byte_low_high_e == 1'd0) begin
+            flags[`F_ZERO] = (res == 4'd0);
+        end else begin
+            flags[`F_ZERO] &= (res == 4'd0);
+            flags[`F_SIGN] = res[3];
+        end
 
     end
 

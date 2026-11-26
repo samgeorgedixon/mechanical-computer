@@ -1,5 +1,7 @@
-OldVersions
-/mechanics/prints
+/bin
 /sim/logs
+
+/mechanics/prints
+OldVersions
 
 *.code-workspace

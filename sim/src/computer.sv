@@ -1,10 +1,11 @@
 `timescale 1us/100ns
 
-`include "src/core/alu.sv"
-`include "src/core/memory-layer.sv"
-`include "src/core/register.sv"
-`include "src/core/control-unit.sv"
+`include "src/core.svh"
 
+`include "src/core/alu.sv"
+`include "src/core/memory.sv"
+`include "src/core/register-unit.sv"
+`include "src/core/control-unit.sv"
 
 /*
 
@@ -38,24 +39,23 @@ module Computer(
     ControlSignals_if controlSignals();
 
 // Register Interface
-    logic [3:0] acc_out, acc_in?;
+    logic [3:0] acc_out, acc_in;
     logic [3:0] t1_out;
 
     logic [7:0] mar_out;
-    logic [3:0] mar_in;
 
     logic [3:0] ip_out;
-    logic [3:0] ir_out;
+    logic [7:0] ir_out;
 
-    logic [3:0] flags_alu, flags_out;
+    logic [2:0] flags_alu, flags_out;
 
 // Modules
-    Memory3L8W #(0) memory(clk, r, controlSignals, bus, mar_out);
+    Memory3L8W #(0, "../bin/software/test.bin") memory(clk, r, controlSignals, bus, mar_out);
     
     RegisterUnit #(0) registers(clk, r, controlSignals, bus, 
-                                acc_out, acc_in?, t1_out, mar_out, mar_in, ip_out, ir_out, flags_alu, flags_out);
+                                acc_out, acc_in, t1_out, mar_out, ip_out, ir_out, flags_alu, flags_out);
 
-    ControlUnit (clk, r, controlSignals);
-    ALU_4b      (r, controlSignals, acc_out, acc_in, bus, flags_alu);
+    ControlUnit cu(clk, r, controlSignals, ir_out, flags_out);
+    ALU_4b      alu(r, controlSignals, acc_out, acc_in, bus, ip_out, flags_alu);
 
 endmodule
