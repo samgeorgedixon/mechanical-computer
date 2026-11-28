@@ -1,13 +1,14 @@
-%org 0x0
-ld1 ten
+%org 0x00
+
+ld l1 ten
 sav
 
-sub seven
-st0 0
+sub l1 seven
+st l0 0
 nop
 
 res
-ld0 0
+ld l0 0
 nop
 
 %org 0x10

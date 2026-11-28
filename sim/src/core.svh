@@ -6,10 +6,9 @@
 interface ControlSignals_if;
 
 // Memory
-    logic memoryL2_we, memoryL2_oe; // Layer 2 (I/O...Display)
-    logic memoryL1_oe;              // Layer 1 (ROM)
-    logic memoryL0_we, memoryL0_oe; // Layer 0 (RAM)
-    logic byte_low_high_e;          // [0: low, 1: high]
+    logic memory_we, memory_oe;
+    logic[3:0] memory_layer;    // [0: none, 1: layer0, 2: layer1, 3: layer2]
+    logic byte_low_high_e;      // [0: low, 1: high]
 
 // Bus Write Enables / Output Enables, ALU Write Enable (bwe, boe, awe)
     logic acc_bwe, acc_boe, acc_awe;
@@ -25,9 +24,8 @@ interface ControlSignals_if;
 
 // Ports
     modport control (
-        output memoryL2_we, memoryL2_oe,
-        output memoryL1_oe,
-        output memoryL0_we, memoryL0_oe,
+        output memory_we, memory_oe,
+        output memory_layer,
         output byte_low_high_e,
 
         output acc_bwe, acc_boe, acc_awe,
@@ -62,9 +60,8 @@ interface ControlSignals_if;
     );
 
     modport memory (
-        input memoryL2_we, memoryL2_oe,
-        input memoryL1_oe,
-        input memoryL0_we, memoryL0_oe,
+        input memory_we, memory_oe,
+        input memory_layer,
 
         input byte_low_high_e
     );

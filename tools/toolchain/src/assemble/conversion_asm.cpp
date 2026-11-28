@@ -92,7 +92,7 @@ int ConvertLineInstruction(AssembleState& assembleState, const std::vector<std::
     }
 
     for (int i = 0; i < instructions[instrToken].parameters.size(); i++) {
-        if (instructions[instrToken].parameters[i] == ParameterIndex::OP0) {
+        if (instructions[instrToken].parameters[i] == ParameterIndex::OP) {
             instrParam |= (ConvertInstrParam(assembleState, line[i + 1]) & 0b1111);
         }
         else if (instructions[instrToken].parameters[i] == ParameterIndex::IMM) {

@@ -7,21 +7,18 @@
 `define INSTR_SAV   1
 `define INSTR_RES   2
 
-`define INSTR_LD0  3
-`define INSTR_ST0  4
-`define INSTR_LD1  5
-`define INSTR_LD2  6
-`define INSTR_ST2  7
+`define INSTR_LD    3
+`define INSTR_ST    4
 
-`define INSTR_ADD   8
-`define INSTR_SUB   9
-`define INSTR_AND   10
-`define INSTR_XOR   11
+`define INSTR_ADD   5
+`define INSTR_SUB   6
+`define INSTR_AND   7
+`define INSTR_XOR   8
 
-`define INSTR_JMP   12
-`define INSTR_BZ    13
-`define INSTR_BC    14
-`define INSTR_BS    15
+`define INSTR_JMP   9
+`define INSTR_BZ    10
+`define INSTR_BC    11
+`define INSTR_BS    12
 
 // ALU Operations
 `define ALU_ADD     0
@@ -29,6 +26,11 @@
 `define ALU_AND     2
 `define ALU_XOR     3
 `define ALU_INC_IP  4
+
+// Memory Layers
+`define MEM_L0      0
+`define MEM_L1      1
+`define MEM_L2      2
 
 // Flags (flags[index])
 `define F_ZERO          0 // Z

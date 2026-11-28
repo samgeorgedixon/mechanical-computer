@@ -8,12 +8,12 @@
 enum OpCode {
     NOP = 0,
     SAV, RES,
-	LD0, ST0, LD1, LD2, ST2,
+	LD, ST,
 	ADD, SUB, AND, XOR,
 	JMP, BZ, BC, BS
 };
 enum ParameterIndex {
-	OP0 = 0,    // Operand 0: low byte of instruction
+	OP = 0,    // Operand: low byte of instruction
 	IMM         // Immediate: next byte after (if needed)
 };
 
@@ -28,16 +28,13 @@ inline std::unordered_map<std::string, Instruction> instructions {
     { "sav",   { SAV,   1, {} } },
     { "res",   { RES,   1, {} } },
 
-    { "ld0",   { LD0,   2, { IMM } } },
-    { "st0",   { ST0,   2, { IMM } } },
-    { "ld1",   { LD1,   2, { IMM } } },
-    { "ld2",   { LD2,   2, { IMM } } },
-    { "st2",   { ST2,   2, { IMM } } },
+    { "ld",    { LD,    2, { OP, IMM } } },
+    { "st",    { ST,    2, { OP, IMM } } },
 
-    { "add",   { ADD,   2, { IMM } } },
-    { "sub",   { SUB,   2, { IMM } } },
-    { "and",   { AND,   2, { IMM } } },
-    { "xor",   { XOR,   2, { IMM } } },
+    { "add",   { ADD,   2, { OP, IMM } } },
+    { "sub",   { SUB,   2, { OP, IMM } } },
+    { "and",   { AND,   2, { OP, IMM } } },
+    { "xor",   { XOR,   2, { OP, IMM } } },
 
     { "jmp",   { JMP,   2, { IMM } } },
     { "bz",    { BZ,    2, { IMM } } },
@@ -45,13 +42,15 @@ inline std::unordered_map<std::string, Instruction> instructions {
     { "bs",    { BS,    2, { IMM } } },
 };
 
-// Operands (Nothing Yet...)
-enum Register {
-    ZERO = 0
+// Operands
+enum MemoryLayer {
+	L0 = 0b0001, L1 = 0b0010, L2 = 0b0100
 };
 
 inline std::unordered_map<std::string, int> instrParamConv {
-    {"z", ZERO},
+    {"l0", L0},
+    {"l1", L1},
+    {"l2", L2}
 };
 
 uint16_t ConvertInstrParam(AssembleState& assembleState, std::string instrParamStr);

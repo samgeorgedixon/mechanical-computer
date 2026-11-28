@@ -78,7 +78,7 @@ module Memory3L8W #(
 
     input logic clk, r,
 
-    ControlSignals_if.memory controlSignals,
+    ControlSignals_if.memory cs,
 
     inout wire [3:0] bus,
     input logic [7:0] addr
@@ -87,8 +87,8 @@ module Memory3L8W #(
 
     logic L = 0;
 
-    MemoryLayer #(8, INITIAL_STATE, "")         io  (clk, r, controlSignals.byte_low_high_e, controlSignals.memoryL2_we, L, bus, addr);                          // Layer 2 (I/O...Display)
-    MemoryLayer #(8, INITIAL_STATE, ROM_FILE)   rom (clk, r, controlSignals.byte_low_high_e, L, controlSignals.memoryL1_oe, bus, addr);                          // Layer 1 (ROM)
-    MemoryLayer #(8, INITIAL_STATE, "")         ram (clk, r, controlSignals.byte_low_high_e, controlSignals.memoryL0_we, controlSignals.memoryL0_oe, bus, addr); // Layer 0 (RAM)
+    MemoryLayer #(8, INITIAL_STATE, "") io  (clk, r, cs.byte_low_high_e, cs.memory_we & cs.memory_layer[`MEM_L2], cs.memory_oe & cs.memory_layer[`MEM_L2], bus, addr); // Layer 2 (I/O...Display)
+    MemoryLayer #(8, INITIAL_STATE, ROM_FILE) rom (clk, r, cs.byte_low_high_e, L, cs.memory_oe & cs.memory_layer[`MEM_L1], bus, addr);                                 // Layer 1 (ROM)
+    MemoryLayer #(8, INITIAL_STATE, "") ram (clk, r, cs.byte_low_high_e, cs.memory_we & cs.memory_layer[`MEM_L0], cs.memory_oe & cs.memory_layer[`MEM_L0], bus, addr); // Layer 0 (RAM)
 
 endmodule
