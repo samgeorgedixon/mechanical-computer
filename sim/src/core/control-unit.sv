@@ -16,7 +16,7 @@ module ControlUnit(
 
 );
 
-    logic [3:0] microCodeIndex; // Max 16 (Maybe rotating CAM... in with clock mechanisms)
+    logic [3:0] microCodeIndex; // inc every other clock cycle, so 2 clocks per code : Max 16 (Maybe rotating CAM... in with clock mechanisms)
     logic       instrEnd;
 
     always_comb begin
@@ -27,11 +27,12 @@ module ControlUnit(
         cs.memoryL1_oe = 1'd0;
         cs.memoryL0_we = 1'd0;
         cs.memoryL0_oe = 1'd0;
-        cs.byte_low_high_e = 1'd0;
 
         cs.acc_bwe = 1'd0;
         cs.acc_boe = 1'd0;
         cs.acc_awe = 1'd0;
+        cs.t1_bwe = 1'd0;
+        cs.t1_boe = 1'd0;
         cs.mar_bwe = 1'd0;
         cs.ip_bwe = 1'd0;
         cs.ip_boe = 1'd0;
@@ -44,17 +45,13 @@ module ControlUnit(
         instrEnd = 1'd0;
 
         // Fetch
-            // 0/1: mov ip -> ar
-            // 2/3: ld cs (exp1) -> instr
-            // 4/5: inc ip
-        if (microCodeIndex == 4'd0 || microCodeIndex == 4'd1) begin
-            cs.byte_low_high_e = microCodeIndex[0];
-
+            // 0: mov ip -> ar
+            // 1: ld cs (exp1) -> instr
+            // 2: inc ip
+        if (microCodeIndex == 4'd0) begin
             cs.memoryL1_oe = 1'd1; // ROM
             cs.ir_bwe = 1'd1;
-        end else if (microCodeIndex == 4'd2 || microCodeIndex == 4'd3) begin // Increments Instruction Pointer (IP) + mar_bwe
-            cs.byte_low_high_e = microCodeIndex[0];
-
+        end else if (microCodeIndex == 4'd1) begin // Increments Instruction Pointer (IP) + mar_bwe
             cs.alu_options[`ALU_INC_IP] = 1'd1;
             cs.ip_bwe = 1'd1;
             cs.mar_bwe = 1'd1;
@@ -65,8 +62,8 @@ module ControlUnit(
 
             `INSTR_NOP: begin
                 unique case (microCodeIndex)
-                    4'd4: begin
-                        // TODO: WAIT mechanism...
+                    4'd2: begin
+                        // TODO: Keep in mind WAIT mechanism...
 
                         instrEnd = 1'd1;
                     end
@@ -76,25 +73,21 @@ module ControlUnit(
         // Moving
             `INSTR_SAV: begin
                 unique case (microCodeIndex)
-                    4'd4, 4'd5: begin
-                        cs.byte_low_high_e = microCodeIndex[0];
-
+                    4'd2: begin
                         cs.acc_boe = 1'd1;
                         cs.t1_bwe = 1'd1;
 
-                        instrEnd = microCodeIndex[0];
+                        instrEnd = cs.byte_low_high_e;
                     end
                 endcase
             end
             `INSTR_RES: begin
                 unique case (microCodeIndex)
-                    4'd4, 4'd5: begin
-                        cs.byte_low_high_e = microCodeIndex[0];
-
+                    4'd2: begin
                         cs.acc_bwe = 1'd1;
                         cs.t1_boe = 1'd1;
 
-                        instrEnd = microCodeIndex[0];
+                        instrEnd = cs.byte_low_high_e;
                     end
                 endcase
             end
@@ -102,15 +95,11 @@ module ControlUnit(
         // Memory
             `MEMORY: begin
                 unique case (microCodeIndex)
-                    4'd4, 4'd5: begin
-                        cs.byte_low_high_e = microCodeIndex[0];
-
+                    4'd2: begin
                         cs.memoryL1_oe = 1'd1; // ROM
                         cs.mar_bwe = 1'd1;
                     end
-                    4'd6, 4'd7: begin
-                        cs.byte_low_high_e = microCodeIndex[0];
-
+                    4'd3: begin
                         unique case (`OPCODE)
                             `INSTR_LD0: begin cs.memoryL0_oe = 1'd1; cs.acc_bwe = 1'd1; end // RAM
                             `INSTR_LD1: begin cs.memoryL1_oe = 1'd1; cs.acc_bwe = 1'd1; end // ROM
@@ -119,14 +108,12 @@ module ControlUnit(
                             `INSTR_ST2: begin cs.memoryL2_we = 1'd1; cs.acc_boe = 1'd1; end // I/O...Display
                         endcase
                     end
-                    4'd8, 4'd9: begin // Increments Instruction Pointer (IP) + mar_bwe
-                        cs.byte_low_high_e = microCodeIndex[0];
-
+                    4'd4: begin // Increments Instruction Pointer (IP) + mar_bwe
                         cs.alu_options[`ALU_INC_IP] = 1'd1;
                         cs.ip_bwe = 1'd1;
                         cs.mar_bwe = 1'd1;
 
-                        instrEnd = microCodeIndex[0];
+                        instrEnd = cs.byte_low_high_e;
                     end
                 endcase
             end
@@ -134,26 +121,21 @@ module ControlUnit(
         // ALU
             `ALU: begin
                 unique case (microCodeIndex)
-                    4'd4, 4'd5: begin
-                        cs.byte_low_high_e = microCodeIndex[0];
-
+                    4'd2: begin
                         cs.memoryL1_oe = 1'd1; // ROM
                         cs.mar_bwe = 1'd1;
                     end
-                    4'd6, 4'd7: begin // Increments Instruction Pointer (IP) + mar_bwe
-                        cs.byte_low_high_e = microCodeIndex[0];
-
+                    4'd3: begin
+                        cs.memoryL1_oe = 1'd1; // ROM : TODO: Memory layer operand...
+                        cs.acc_awe = 1'd1;
+                        cs.alu_options[`OPCODE - `INSTR_ADD] = 1'd1;
+                    end
+                    4'd4: begin // Increments Instruction Pointer (IP) + mar_bwe
                         cs.alu_options[`ALU_INC_IP] = 1'd1;
                         cs.ip_bwe = 1'd1;
                         cs.mar_bwe = 1'd1;
-                    end
-                    4'd8, 4'd9: begin
-                        cs.byte_low_high_e = microCodeIndex[0];
 
-                        cs.acc_awe = 1'd1;
-                        cs.alu_options[(`OPCODE - `INSTR_ADD) + 1] = 1'd1;
-
-                        instrEnd = microCodeIndex[0];
+                        instrEnd = cs.byte_low_high_e;
                     end
                 endcase
             end
@@ -162,15 +144,13 @@ module ControlUnit(
             `JMPS: begin
                 if (`OPCODE == `INSTR_JMP || flags[(`OPCODE == `INSTR_JMP ? 0 : `OPCODE - `INSTR_BZ)]) begin
                     unique case (microCodeIndex)
-                        4'd4, 4'd5: begin
-                            cs.byte_low_high_e = microCodeIndex[0];
-
+                        4'd2: begin
                             cs.memoryL1_oe = 1'd1; // ROM
 
                             cs.ip_bwe = 1'd1;
                             cs.mar_bwe = 1'd1;
 
-                            instrEnd = microCodeIndex[0];
+                            instrEnd = cs.byte_low_high_e;
                         end
                     endcase
                 end
@@ -187,12 +167,18 @@ module ControlUnit(
     always_ff @(posedge clk or posedge r) begin
         if (r) begin
             microCodeIndex <= 4'd0;
+            cs.byte_low_high_e <= 1'd0;
         end
         else if (instrEnd) begin
             microCodeIndex <= 4'd0;
+            cs.byte_low_high_e <= 1'd0;
         end
-        else begin
+        else if (cs.byte_low_high_e) begin // if high already
             microCodeIndex <= microCodeIndex + 4'd1;
+            cs.byte_low_high_e <= 1'd0;
+        end
+        else if (!cs.byte_low_high_e) begin
+            cs.byte_low_high_e <= 1'd1;
         end
     end
 

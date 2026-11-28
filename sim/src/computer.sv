@@ -50,7 +50,7 @@ module Computer(
     logic [2:0] flags_alu, flags_out;
 
 // Modules
-    Memory3L8W #(0, "../bin/software/test.bin") memory(clk, r, controlSignals, bus, mar_out);
+    Memory3L8W #(0, "../bin/software/tester.bin") memory(clk, r, controlSignals, bus, mar_out);
     
     RegisterUnit #(0) registers(clk, r, controlSignals, bus, 
                                 acc_out, acc_in, t1_out, mar_out, ip_out, ir_out, flags_alu, flags_out);
