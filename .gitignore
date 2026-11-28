@@ -1,7 +1,17 @@
 /bin
 /sim/logs
+/archive
 
 /mechanics/prints
 OldVersions
 
+.vscode
 *.code-workspace
+.vs
+*.sln
+*.slnx
+*.vcxproj
+*.vcxproj.user
+*.vcxproj.filters
+~*
+*.bat
