@@ -1,9 +1,9 @@
 %org 0x00
 
-ld l1 ten
+ld l1 big
 sav
 
-sub l1 seven
+sub l1 mid
 st l0 0
 nop
 
@@ -18,3 +18,8 @@ nop
 
 :ten
 %db 10
+
+:big
+%db 128
+:mid
+%db 57

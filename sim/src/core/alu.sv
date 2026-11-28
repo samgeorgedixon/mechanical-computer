@@ -13,14 +13,14 @@ module ALU_4b(
     inout wire [3:0] bus,
     input logic [3:0] ip_get,
 
-    output logic [2:0] flags
+    input logic [2:0] flags_in,
+    output logic [2:0] flags_out
 
     );
 
     /* verilator lint_off UNOPTFLAT */
     logic [3:0] res;
     /* verilator lint_on UNOPTFLAT */
-
     logic [4:0] res_ext;
 
     assign acc_set = res;
@@ -29,39 +29,32 @@ module ALU_4b(
     always_comb begin
 
         res_ext = 5'd0;
-
-        if (cs.byte_low_high_e == 1'd0) flags[`F_CARRY] = 1'd0;
+        flags_out[`F_CARRY] = res_ext[4]; // if sub, represents: 1 -> no borrow, 0 -> borrow
 
         /* verilator lint_off CASEINCOMPLETE */
         unique case (cs.alu_options)
             5'd0: res = 4'd0;
             5'd1 << `ALU_ADD: begin
-                res_ext = {1'd0, acc_get} + {1'd0, bus} + {4'd0, flags[`F_CARRY]};
+                res_ext = {1'd0, acc_get} + {1'd0, bus} + {4'd0, flags_in[`F_CARRY] & cs.byte_low_high_e};
                 res = res_ext[3:0];
-
-                flags[`F_CARRY] = res_ext[4];
             end
-            5'd1 << `ALU_2C_SUB: begin
-                res_ext = {1'd0, acc_get} - {1'd0, bus};
+            5'd1 << `ALU_SUB: begin
+                res_ext = {1'b0, acc_get} + {1'b0, ~bus} + {4'd0, (flags_in[`F_CARRY] & cs.byte_low_high_e) | !cs.byte_low_high_e};
                 res = res_ext[3:0];
-
-                flags[`F_CARRY] = res_ext[4]; // 1 -> no borrow, 0 -> borrow
             end
             5'd1 << `ALU_AND: res = acc_get & bus;
             5'd1 << `ALU_XOR: res = acc_get ^ bus;
             5'd1 << `ALU_INC_IP: begin
                 res_ext = ip_get + {4'd0, !cs.byte_low_high_e} + {4'd0, flags[`F_CARRY]}; // 1 first pass then 0: due to !cs.byte_low_high_e
                 res = res_ext[3:0];
-
-                flags[`F_CARRY] = res_ext[4];
             end
         endcase
 
         if (cs.byte_low_high_e == 1'd0) begin
-            flags[`F_ZERO] = (res == 4'd0);
+            flags_out[`F_ZERO] = (res == 4'd0);
         end else begin
-            flags[`F_ZERO] &= (res == 4'd0);
-            flags[`F_SIGN] = res[3];
+            flags_out[`F_ZERO] &= (res == 4'd0);
+            flags_out[`F_SIGN] = res[3];
         end
 
     end

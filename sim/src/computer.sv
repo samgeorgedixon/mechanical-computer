@@ -47,15 +47,15 @@ module Computer(
     logic [3:0] ip_out;
     logic [7:0] ir_out;
 
-    logic [2:0] flags_alu, flags_out;
+    logic [2:0] flags_set, flags_get;
 
 // Modules
     Memory3L8W #(0, "../bin/software/tester.bin") memory(clk, r, controlSignals, bus, mar_out);
     
     RegisterUnit #(0) registers(clk, r, controlSignals, bus, 
-                                acc_out, acc_in, t1_out, mar_out, ip_out, ir_out, flags_alu, flags_out);
+                                acc_out, acc_in, t1_out, mar_out, ip_out, ir_out, flags_set, flags_get);
 
     ControlUnit cu(clk, r, controlSignals, ir_out, flags_out);
-    ALU_4b      alu(r, controlSignals, acc_out, acc_in, bus, ip_out, flags_alu);
+    ALU_4b      alu(r, controlSignals, acc_out, acc_in, bus, ip_out, flags_get, flags_set);
 
 endmodule

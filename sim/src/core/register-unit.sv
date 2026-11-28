@@ -23,7 +23,8 @@ module RegisterUnit #(
     output logic [3:0] ip_out,
     output logic [7:0] ir_out,
 
-    output logic [2:0] flags_alu, flags_out
+    input logic [2:0] flags_in,
+    output logic [2:0] flags_out
 
     );
 
@@ -41,6 +42,6 @@ module RegisterUnit #(
     Register_ISplit_OFULL_LIBUFF #(8, INITIAL_STATE)    mar     (clk, r, cs.byte_low_high_e, cs.mar_bwe, L, bus, mar_out);              // Memory Address Register
     Register_IOSplit #(8, INITIAL_STATE)                ip      (clk, r, cs.byte_low_high_e, cs.ip_bwe, cs.ip_boe, bus, ip_out);        // Instruction Pointer
     Register_ISplit_OFULL_LIBUFF #(8, INITIAL_STATE)    ir      (clk, r, cs.byte_low_high_e, cs.ir_bwe, L, bus, ir_out);                // Instruction Register
-    Register #(3, INITIAL_STATE)                        flags   (clk, r, cs.flags_we, L, flags_alu, flags_out);                         // Flags (0: ZERO, 1: CARRY, 2: SIGN?, 3: OVERFLOW?)
+    Register #(3, INITIAL_STATE)                        flags   (clk, r, cs.flags_we, L, flags_in, flags_out);                          // Flags (0: ZERO, 1: CARRY, 2: SIGN?, 3: OVERFLOW?)
 
 endmodule

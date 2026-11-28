@@ -22,7 +22,7 @@
 
 // ALU Operations
 `define ALU_ADD     0
-`define ALU_2C_SUB  1
+`define ALU_SUB     1
 `define ALU_AND     2
 `define ALU_XOR     3
 `define ALU_INC_IP  4

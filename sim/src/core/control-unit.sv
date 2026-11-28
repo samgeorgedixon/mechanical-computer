@@ -54,7 +54,9 @@ module ControlUnit(
 
             cs.ir_bwe = 1'd1;
         end else if (microCodeIndex == 4'd1) begin // Increments Instruction Pointer (IP) + mar_bwe
+            cs.flags_we = 1'd1;
             cs.alu_options[`ALU_INC_IP] = 1'd1;
+            
             cs.ip_bwe = 1'd1;
             cs.mar_bwe = 1'd1;
         end else begin
@@ -112,7 +114,9 @@ module ControlUnit(
                         endcase
                     end
                     4'd4: begin // Increments Instruction Pointer (IP) + mar_bwe
+                        cs.flags_we = 1'd1;
                         cs.alu_options[`ALU_INC_IP] = 1'd1;
+                        
                         cs.ip_bwe = 1'd1;
                         cs.mar_bwe = 1'd1;
 
@@ -138,7 +142,9 @@ module ControlUnit(
                         cs.acc_awe = 1'd1;
                     end
                     4'd4: begin // Increments Instruction Pointer (IP) + mar_bwe
+                        cs.flags_we = 1'd1;
                         cs.alu_options[`ALU_INC_IP] = 1'd1;
+
                         cs.ip_bwe = 1'd1;
                         cs.mar_bwe = 1'd1;
 
