@@ -1,5 +1,6 @@
 /bin
 /sim/logs
+/sim/computer
 /archive
 
 /mechanics/prints
