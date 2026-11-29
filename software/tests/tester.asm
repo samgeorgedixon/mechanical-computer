@@ -20,6 +20,6 @@ nop
 %db 10
 
 :big
-%db 128
+%db 0x00
 :mid
-%db 57
+%db 0x01
